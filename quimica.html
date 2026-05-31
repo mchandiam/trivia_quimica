@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trivia Química 2° Medio | Estudio Interactivo</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(135deg, #2b1b54, #1a3b5c);
+      background-size: 400% 400%;
+      animation: gradientShift 15s ease infinite;
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .container {
+      width: 100%;
+      max-width: 850px;
+      background: rgba(30, 20, 60, 0.7);
+      border-radius: 30px;
+      padding: 30px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    h1, h2, h3 { text-align: center; margin-bottom: 15px; }
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      background: linear-gradient(to right, #ffe259, #ffa751);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 5px;
+    }
+    .subtitle { text-align: center; color: #ccc; margin-bottom: 25px; }
+    button {
+      font-family: inherit;
+      background: rgba(60, 50, 100, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 14px 28px;
+      margin: 8px;
+      border-radius: 40px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      color: #fff;
+      white-space: normal;
+      word-break: break-word;
+    }
+    button:hover {
+      background: rgba(255, 255, 255, 0.25);
+      border-color: rgba(255, 255, 255, 0.6);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    }
+    .menu-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 15px; margin-top: 20px; }
+    .quiz-layout { display: flex; gap: 25px; align-items: flex-start; margin: 20px 0; }
+    .question-area { flex: 1; }
+    .progress-bar-container {
+      width: 100%; height: 8px; background: rgba(255,255,255,0.2); border-radius: 10px; margin: 15px 0; overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%; background: linear-gradient(90deg, #ffcc00, #ff9d00); border-radius: 10px; transition: width 0.4s ease;
+    }
+    .question-box {
+      background: rgba(0, 0, 0, 0.25); border-radius: 20px; padding: 25px; font-size: 1.2rem; font-weight: 500;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.1);
+    }
+    .options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
+    .option-btn {
+      background: rgba(255, 255, 255, 0.1); color: #fff; border: 1px solid rgba(255, 255, 255, 0.25);
+      text-align: left; padding: 16px 20px; border-radius: 16px; font-size: 1rem; cursor: pointer;
+      transition: all 0.3s ease; display: flex; align-items: center; gap: 12px; font-weight: 500;
+      white-space: normal; word-break: break-word; background: rgba(60, 50, 100, 0.4);
+    }
+    .option-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.2); border-color: #ffcc00; transform: scale(1.02);
+    }
+    .option-btn .option-letter {
+      background: rgba(255,255,255,0.2); border-radius: 50%; width: 30px; height: 30px;
+      display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0;
+    }
+    .option-btn.correct { background: #2e7d32; border-color: #4caf50; color: white; }
+    .option-btn.incorrect { background: #b71c1c; border-color: #e53935; color: white; }
+    .option-btn:disabled { cursor: default; opacity: 0.8; }
+    .progress {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; font-weight: 600; flex-wrap: wrap; gap: 10px;
+    }
+    .timer { background: rgba(0,0,0,0.4); padding: 8px 18px; border-radius: 30px; font-size: 1rem; display: flex; align-items: center; gap: 5px; }
+    .explanation {
+      background: rgba(255, 255, 255, 0.08); padding: 18px; border-radius: 16px; margin-top: 18px;
+      line-height: 1.6; font-size: 0.95rem; border-left: 5px solid #ffcc00; animation: fadeIn 0.4s ease;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .score-final { font-size: 3rem; text-align: center; margin: 20px 0; font-weight: 700; }
+    .hidden { display: none; }
+    .review-list { max-height: 300px; overflow-y: auto; background: rgba(255,255,255,0.05); padding: 15px; border-radius: 12px; text-align: left; margin-top: 15px; }
+    .review-item { margin-bottom: 10px; font-size: 0.9rem; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .snoopy-container { width: 130px; text-align: center; flex-shrink: 0; }
+    .snoopy-avatar { font-size: 4.5rem; line-height: 1; filter: drop-shadow(0 6px 10px rgba(0,0,0,0.4)); animation: float 3s ease-in-out infinite; transition: transform 0.3s; }
+    .snoopy-avatar.happy { animation: bounce 0.5s ease; }
+    @keyframes float { 0% { transform: translateY(0); } 50% { transform: translateY(-10px); } 100% { transform: translateY(0); } }
+    @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+    .speech-bubble {
+      position: relative; background: white; color: #1e3c72; border-radius: 20px; padding: 10px 14px;
+      margin-top: 10px; font-size: 0.85rem; font-weight: 600; box-shadow: 0 4px 15px rgba(0,0,0,0.3); word-break: break-word;
+    }
+    .speech-bubble::after {
+      content: ''; position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+      border: 12px solid transparent; border-bottom-color: white;
+    }
+    #next-btn {
+      background: linear-gradient(135deg, #ffcc00, #ff9d00); color: #1a1a2e; border: none;
+      font-weight: 700; margin-top: 18px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    #next-btn:hover { background: linear-gradient(135deg, #ffd633, #ffb347); }
+    .medal { font-size: 4rem; animation: float 2s ease-in-out infinite; }
+
+    @media (max-width: 600px) {
+      body { padding: 10px; }
+      .container { padding: 20px 15px; border-radius: 20px; }
+      h1 { font-size: 1.8rem; }
+      .quiz-layout { flex-direction: column; gap: 15px; }
+      .snoopy-container { width: 100%; display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 10px; }
+      .snoopy-avatar { font-size: 2.5rem; }
+      .speech-bubble { font-size: 0.8rem; padding: 6px 10px; }
+      .options { grid-template-columns: 1fr; gap: 8px; }
+      .option-btn { padding: 12px 15px; font-size: 0.9rem; }
+      .option-btn .option-letter { width: 25px; height: 25px; font-size: 0.85rem; }
+      .question-box { padding: 15px; font-size: 1rem; }
+      .progress { font-size: 0.9rem; }
+      .timer { padding: 5px 12px; font-size: 0.9rem; }
+      button { padding: 12px 20px; font-size: 0.9rem; }
+      .menu-buttons { gap: 10px; }
+    }
+  </style>
+</head>
+<body>
+<div class="container" id="app">
+  <div id="subject-screen">
+    <h1>🧪 Química</h1>
+    <p class="subtitle">2° Medio · Chile</p>
+    <p style="text-align:center; margin-bottom:10px;">Elige un tema (20 preguntas aleatorias):</p>
+    <div class="menu-buttons" id="topic-buttons"></div>
+  </div>
+
+  <div id="quiz-screen" class="hidden">
+    <div class="progress">
+      <span id="question-counter">Pregunta 1/20</span>
+      <span class="timer">⏳ <span id="timer-display">20s</span></span>
+      <span id="score-display">⭐ 0</span>
+    </div>
+    <div class="progress-bar-container"><div class="progress-bar-fill" id="progress-bar" style="width: 0%;"></div></div>
+    <div class="quiz-layout">
+      <div class="question-area">
+        <div class="question-box" id="question-text"></div>
+        <div class="options" id="options-container"></div>
+        <div id="feedback" class="hidden explanation"></div>
+        <button id="next-btn" class="hidden" onclick="nextQuestion()">Siguiente →</button>
+      </div>
+      <div class="snoopy-container">
+        <div class="snoopy-avatar" id="snoopy-emoji">🐶</div>
+        <div class="speech-bubble" id="snoopy-message">¡Tú puedes!</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="result-screen" class="hidden">
+    <div class="medal" id="medal-emoji">🏅</div>
+    <h2>¡Prueba terminada!</h2>
+    <div class="score-final" id="final-score">0/20</div>
+    <p style="text-align:center" id="result-message"></p>
+    <button onclick="showReview()">📋 Revisar respuestas</button>
+    <div id="review-container" class="review-list hidden"></div>
+    <button onclick="restartGame()">🔄 Volver al inicio</button>
+  </div>
+</div>
+
+<script>
+  var topics = [
+    {
+      name: "Estructura Atómica y Tabla Periódica",
+      questions: [
+        { question: "¿Cuál es la partícula subatómica con carga positiva?", options: ["Protón", "Electrón", "Neutrón", "Fotón"], correct: 0, explanation: "Los protones se encuentran en el núcleo y tienen carga +1." },
+        { question: "El número atómico (Z) indica:", options: ["La cantidad de protones en el núcleo", "La suma de protones y neutrones", "El peso del átomo", "La cantidad de electrones en la corteza"], correct: 0, explanation: "Z = número de protones. En un átomo neutro, también es igual al número de electrones." },
+        { question: "¿Qué partícula no tiene carga eléctrica?", options: ["Neutrón", "Protón", "Electrón", "Positrón"], correct: 0, explanation: "El neutrón es eléctricamente neutro y se encuentra en el núcleo junto con los protones." },
+        { question: "El modelo atómico actual se basa en:", options: ["Mecánica cuántica (nube de probabilidad)", "Órbitas fijas como planetas", "Una esfera maciza", "Un pudín de pasas"], correct: 0, explanation: "El modelo mecanocuántico describe orbitales, zonas de probabilidad donde es más probable encontrar electrones." },
+        { question: "¿Qué científico propuso el modelo planetario del átomo?", options: ["Rutherford", "Thomson", "Dalton", "Bohr"], correct: 0, explanation: "Rutherford descubrió el núcleo atómico mediante el experimento de la lámina de oro." },
+        { question: "Los isótopos son átomos del mismo elemento que difieren en:", options: ["Número de neutrones", "Número de protones", "Número de electrones", "Carga eléctrica"], correct: 0, explanation: "Mismo Z (protones), distinto número másico (neutrones). Ej: carbono-12 y carbono-14." },
+        { question: "En la tabla periódica, los elementos están ordenados según:", options: ["Número atómico creciente", "Masa atómica", "Fecha de descubrimiento", "Orden alfabético"], correct: 0, explanation: "La tabla periódica moderna se organiza por número atómico (Z) creciente." },
+        { question: "¿Cómo se llaman las columnas de la tabla periódica?", options: ["Grupos o familias", "Períodos", "Series", "Bloques"], correct: 0, explanation: "Las columnas verticales son grupos; comparten propiedades químicas similares." },
+        { question: "Los elementos del grupo 18 se denominan:", options: ["Gases nobles", "Alcalinos", "Halógenos", "Metales de transición"], correct: 0, explanation: "He, Ne, Ar, Kr, Xe, Rn: son muy estables y poco reactivos." },
+        { question: "¿Qué nombre recibe el grupo 1 de la tabla periódica?", options: ["Metales alcalinos", "Alcalinotérreos", "Halógenos", "Gases nobles"], correct: 0, explanation: "Li, Na, K, Rb, Cs, Fr: muy reactivos, un electrón de valencia." },
+        { question: "Los electrones de valencia son:", options: ["Los que se encuentran en el último nivel de energía", "Todos los electrones del átomo", "Los del núcleo", "Los que no participan en enlaces"], correct: 0, explanation: "Determinan la reactividad y los enlaces químicos." },
+        { question: "¿Cuál es el elemento más abundante en el universo?", options: ["Hidrógeno", "Oxígeno", "Carbono", "Helio"], correct: 0, explanation: "El hidrógeno constituye aproximadamente el 75% de la materia visible del universo." },
+        { question: "Un anión es un ion con:", options: ["Carga negativa (ganó electrones)", "Carga positiva", "Igual número de protones y electrones", "Solo un protón"], correct: 0, explanation: "Al ganar electrones, el átomo adquiere carga negativa." },
+        { question: "Un catión es un ion con:", options: ["Carga positiva (perdió electrones)", "Carga negativa", "Neutro", "Exceso de neutrones"], correct: 0, explanation: "Al perder electrones, quedan más protones que electrones." },
+        { question: "¿Qué científico desarrolló el modelo de los niveles de energía?", options: ["Niels Bohr", "John Dalton", "Ernest Rutherford", "J.J. Thomson"], correct: 0, explanation: "Bohr propuso que los electrones giran en órbitas circulares con energías fijas." },
+        { question: "El número másico (A) es:", options: ["Protones + neutrones", "Solo protones", "Solo electrones", "Protones - electrones"], correct: 0, explanation: "A = Z + N (número de neutrones). Se representa como superíndice a la izquierda del símbolo." },
+        { question: "Los elementos del grupo 17 se llaman:", options: ["Halógenos", "Alcalinos", "Alcalinotérreos", "Gases nobles"], correct: 0, explanation: "F, Cl, Br, I, At: tienen 7 electrones de valencia y son muy reactivos." },
+        { question: "¿Dónde se ubican los metales en la tabla periódica?", options: ["A la izquierda y centro", "A la derecha", "Solo en el centro", "En la parte superior"], correct: 0, explanation: "Los metales ocupan la mayor parte de la tabla, especialmente grupos 1-12 y algunos de los bloques p." },
+        { question: "¿Quién propuso la primera tabla periódica?", options: ["Mendeleiev", "Dalton", "Lavoisier", "Avogadro"], correct: 0, explanation: "Dmitri Mendeleiev ordenó los elementos por masa atómica y predijo la existencia de elementos aún no descubiertos." },
+        { question: "La configuración electrónica del sodio (Z=11) es:", options: ["1s² 2s² 2p⁶ 3s¹", "1s² 2s² 2p⁶ 3s²", "1s² 2s² 2p⁶", "1s² 2s² 2p⁵ 3s²"], correct: 0, explanation: "Sodio: 11 electrones distribuidos en niveles hasta completar el tercer nivel con un electrón de valencia." },
+        { question: "¿Qué determina las propiedades químicas de un elemento?", options: ["Sus electrones de valencia", "Su masa atómica", "Su número de neutrones", "Su radio iónico"], correct: 0, explanation: "Los electrones de la capa más externa son los que interactúan en las reacciones químicas." },
+        { question: "El radio atómico en un grupo de la tabla periódica:", options: ["Aumenta hacia abajo", "Disminuye hacia abajo", "Se mantiene constante", "No tiene patrón"], correct: 0, explanation: "Al descender en un grupo, se agregan niveles de energía, aumentando el tamaño del átomo." },
+        { question: "La electronegatividad es:", options: ["La capacidad de un átomo para atraer electrones", "La masa del átomo", "La carga nuclear", "El número de protones"], correct: 0, explanation: "A mayor electronegatividad, más fuerte atrae electrones en un enlace. El flúor es el más electronegativo." },
+        { question: "¿Qué elemento tiene mayor electronegatividad?", options: ["Flúor", "Oxígeno", "Cloro", "Nitrógeno"], correct: 0, explanation: "El flúor es el elemento más electronegativo de la tabla periódica (escala de Pauling)." },
+        { question: "¿Qué es un orbital atómico?", options: ["Región del espacio donde es probable encontrar un electrón", "El núcleo del átomo", "Una órbita fija", "Un tipo de enlace"], correct: 0, explanation: "Los orbitales se describen mediante números cuánticos y tienen formas definidas (s, p, d, f)." },
+        { question: "¿Cuántos electrones caben en un orbital tipo s?", options: ["2", "6", "10", "14"], correct: 0, explanation: "Cada orbital puede albergar máximo 2 electrones con espines opuestos (principio de exclusión de Pauli)." },
+        { question: "El elemento con Z=8 es:", options: ["Oxígeno", "Nitrógeno", "Carbono", "Flúor"], correct: 0, explanation: "Oxígeno: 8 protones, 8 electrones en estado neutro." },
+        { question: "¿Qué tipo de enlace se forma al compartir electrones?", options: ["Covalente", "Iónico", "Metálico", "Puente de hidrógeno"], correct: 0, explanation: "En el enlace covalente, dos átomos comparten pares de electrones para completar sus capas de valencia." },
+        { question: "¿Qué tipo de enlace se forma por transferencia de electrones?", options: ["Iónico", "Covalente", "Metálico", "Dipolo-dipolo"], correct: 0, explanation: "Un átomo cede electrones (catión) y otro los recibe (anión). Ej: NaCl." },
+        { question: "La tabla periódica actual tiene:", options: ["18 grupos", "8 grupos", "10 grupos", "20 grupos"], correct: 0, explanation: "La IUPAC reconoce 18 columnas o grupos en la tabla periódica moderna." }
+      ]
+    },
+    {
+      name: "Estequiometría",
+      questions: [
+        { question: "En la reacción 2H₂ + O₂ → 2H₂O, la relación molar H₂:O₂ es:", options: ["2:1", "1:1", "1:2", "3:1"], correct: 0, explanation: "Los coeficientes indican que por cada 2 moles de H₂ se necesita 1 mol de O₂." },
+        { question: "La masa molar del agua (H₂O) es aproximadamente:", options: ["18 g/mol", "16 g/mol", "2 g/mol", "32 g/mol"], correct: 0, explanation: "H: 1 × 2 = 2; O: 16; total 18 g/mol." },
+        { question: "El reactivo limitante es aquel que:", options: ["Se consume primero y determina la cantidad de producto", "Está en exceso", "No reacciona", "Es un catalizador"], correct: 0, explanation: "El reactivo que se agota primero limita la reacción; los demás quedan en exceso." },
+        { question: "¿Cuántos gramos de H₂O se obtienen a partir de 2 g de H₂? (masas: H=1, O=16)", options: ["18 g", "9 g", "2 g", "36 g"], correct: 0, explanation: "2 g H₂ = 1 mol → produce 1 mol H₂O = 18 g." },
+        { question: "¿Quién enunció la ley de conservación de la masa?", options: ["Lavoisier", "Dalton", "Avogadro", "Mendeleiev"], correct: 0, explanation: "En una reacción química, la masa total de reactivos es igual a la masa total de productos." },
+        { question: "Un mol de cualquier gas en condiciones normales ocupa:", options: ["22.4 L", "1 L", "2.24 L", "10 L"], correct: 0, explanation: "Volumen molar estándar a 0°C y 1 atm de presión." },
+        { question: "N₂ + 3H₂ → 2NH₃. Si tienes 1 mol de N₂, ¿cuántos moles de H₂ necesitas?", options: ["3", "1", "2", "6"], correct: 0, explanation: "La relación molar N₂:H₂ es 1:3 según los coeficientes." },
+        { question: "El número de Avogadro es:", options: ["6.022 × 10²³ partículas/mol", "3.01 × 10²³", "1.66 × 10⁻²⁴", "9.8"], correct: 0, explanation: "1 mol de cualquier sustancia contiene 6.022 × 10²³ unidades (átomos, moléculas, iones)." },
+        { question: "El rendimiento porcentual se calcula como:", options: ["(rendimiento real / rendimiento teórico) × 100", "(teórico / real) × 100", "real + teórico", "masa × 100"], correct: 0, explanation: "Mide la eficiencia de una reacción química; siempre ≤ 100%." },
+        { question: "¿Cuántos moles hay en 44 g de CO₂? (C=12, O=16)", options: ["1 mol", "2 mol", "0.5 mol", "44 mol"], correct: 0, explanation: "Masa molar CO₂ = 44 g/mol, entonces 44 g / 44 g/mol = 1 mol." },
+        { question: "Balancear una ecuación química significa:", options: ["Igualar el número de átomos de cada elemento en reactivos y productos", "Cambiar subíndices", "Solo agregar calor", "Eliminar reactivos"], correct: 0, explanation: "Se ajustan coeficientes para cumplir la ley de conservación de la masa." },
+        { question: "2Al + 3Cl₂ → 2AlCl₃. Con 4 moles de Al, ¿cuántos moles de AlCl₃ se forman?", options: ["4 mol", "2 mol", "8 mol", "1 mol"], correct: 0, explanation: "Relación 2:2 → 1:1, entonces 4 mol Al producen 4 mol AlCl₃." },
+        { question: "La composición porcentual indica:", options: ["El porcentaje en masa de cada elemento en un compuesto", "El número de átomos", "El volumen", "El color"], correct: 0, explanation: "Ej: en H₂O, %H = (2/18)×100 ≈ 11.1%; %O ≈ 88.9%." },
+        { question: "CH₄ + 2O₂ → CO₂ + 2H₂O. Con 16 g de CH₄, los moles de CH₄ son (C=12, H=1):", options: ["1 mol", "0.5 mol", "2 mol", "16 mol"], correct: 0, explanation: "Masa molar CH₄ = 16 g/mol, entonces 16 g = 1 mol." },
+        { question: "El reactivo en exceso:", options: ["Sobra después de la reacción", "Se consume totalmente", "No participa", "Es siempre sólido"], correct: 0, explanation: "Parte de este reactivo queda sin reaccionar porque hay más del necesario." },
+        { question: "La fórmula empírica indica:", options: ["La proporción más simple de átomos en un compuesto", "El número exacto de átomos en una molécula", "La masa molar", "El tipo de enlace"], correct: 0, explanation: "Ej: la glucosa (C₆H₁₂O₆) tiene fórmula empírica CH₂O." },
+        { question: "Para neutralizar 1 mol de HCl se necesita NaOH en cantidad:", options: ["1 mol", "2 mol", "0.5 mol", "3 mol"], correct: 0, explanation: "HCl + NaOH → NaCl + H₂O. Reacción 1:1." },
+        { question: "El volumen que ocupan 2 moles de O₂ en CNPT es:", options: ["44.8 L", "22.4 L", "11.2 L", "2 L"], correct: 0, explanation: "1 mol = 22.4 L; 2 mol = 44.8 L." },
+        { question: "La masa de 0.5 mol de NaCl (Na=23, Cl=35.5) es:", options: ["29.25 g", "58.5 g", "117 g", "14.6 g"], correct: 0, explanation: "Masa molar NaCl = 58.5 g/mol × 0.5 = 29.25 g." },
+        { question: "¿Qué coeficientes balancean KClO₃ → KCl + O₂?", options: ["2,2,3", "1,1,2", "2,1,2", "1,2,3"], correct: 0, explanation: "2KClO₃ → 2KCl + 3O₂." },
+        { question: "La masa molar del CO₂ es:", options: ["44 g/mol", "28 g/mol", "32 g/mol", "16 g/mol"], correct: 0, explanation: "C=12, O=16×2=32; 12+32=44 g/mol." },
+        { question: "48 g de Mg (24 g/mol) reaccionan con O₂: 2Mg + O₂ → 2MgO. La masa de MgO obtenida es:", options: ["80 g", "40 g", "20 g", "96 g"], correct: 0, explanation: "48 g Mg = 2 mol → produce 2 mol MgO = 2×40 = 80 g." },
+        { question: "La fórmula molecular del benceno es C₆H₆. Su fórmula empírica es:", options: ["CH", "C₆H₆", "C₂H₂", "C₃H₃"], correct: 0, explanation: "Relación más simple C:H = 1:1." },
+        { question: "La cantidad de sustancia (n) se relaciona con la masa mediante:", options: ["n = masa / masa molar", "n = masa × masa molar", "n = masa + masa molar", "n = masa - masa molar"], correct: 0, explanation: "Fórmula fundamental: n = m / M." },
+        { question: "Para obtener 34 g de NH₃ (17 g/mol), ¿cuántos moles de N₂ se necesitan? (N₂ + 3H₂ → 2NH₃)", options: ["1 mol", "2 mol", "0.5 mol", "3 mol"], correct: 0, explanation: "34 g NH₃ = 2 mol → según la ecuación 1 mol N₂ produce 2 mol NH₃." },
+        { question: "En la combustión completa de un hidrocarburo, los productos son:", options: ["CO₂ y H₂O", "CO y H₂O", "C y H₂", "CH₄ y O₂"], correct: 0, explanation: "Combustión completa con suficiente oxígeno produce dióxido de carbono y agua." },
+        { question: "El porcentaje en masa de oxígeno en H₂O es aproximadamente:", options: ["89%", "11%", "50%", "33%"], correct: 0, explanation: "O = 16 de 18 → (16/18)×100 ≈ 88.9%." },
+        { question: "La ley de Proust o de proporciones definidas establece:", options: ["Un compuesto siempre tiene la misma composición en masa", "La masa se conserva", "Los gases reaccionan en volúmenes simples", "Todo está formado por átomos"], correct: 0, explanation: "Ej: el agua siempre es 11.1% H y 88.9% O en masa." },
+        { question: "La hipótesis de Avogadro establece que:", options: ["Volúmenes iguales de gases (mismas condiciones) tienen igual número de moléculas", "Los átomos son indivisibles", "La masa se conserva", "Los electrones giran en órbitas"], correct: 0, explanation: "Permite relacionar volúmenes de gases con moles." },
+        { question: "En 100 g de CaCO₃ (masa molar 100 g/mol), la cantidad de moles es:", options: ["1 mol", "0.1 mol", "10 mol", "100 mol"], correct: 0, explanation: "n = 100/100 = 1 mol." }
+      ]
+    },
+    {
+      name: "Disoluciones Químicas",
+      questions: [
+        { question: "La concentración molar (M) se define como:", options: ["Moles de soluto / litro de disolución", "Gramos / litro", "Moles / kg de disolvente", "Volumen / masa"], correct: 0, explanation: "Molaridad = n(soluto) / V(disolución en L)." },
+        { question: "Una disolución 1 M de NaCl contiene 1 mol de NaCl en:", options: ["1 L de disolución", "1 kg de agua", "1 g de disolución", "100 mL"], correct: 0, explanation: "La molaridad es por litro de disolución, no de disolvente." },
+        { question: "El porcentaje masa/masa (% m/m) expresa:", options: ["Gramos de soluto por 100 g de disolución", "Moles por litro", "Volumen por volumen", "Densidad"], correct: 0, explanation: "Composición porcentual en masa: (masa soluto / masa disolución) × 100." },
+        { question: "Para preparar 500 mL de disolución 0.2 M de glucosa (180 g/mol) se necesitan:", options: ["18 g", "9 g", "36 g", "0.2 g"], correct: 0, explanation: "n = 0.5 L × 0.2 M = 0.1 mol → masa = 0.1 × 180 = 18 g." },
+        { question: "La dilución de una disolución implica:", options: ["Agregar disolvente, disminuye la concentración", "Agregar soluto", "Calentar", "Enfriar"], correct: 0, explanation: "Moles constantes, volumen aumenta, concentración disminuye." },
+        { question: "La solubilidad de un sólido en agua generalmente aumenta con:", options: ["La temperatura", "La presión", "La agitación", "La luz"], correct: 0, explanation: "Para la mayoría de los sólidos, mayor temperatura implica mayor solubilidad." },
+        { question: "Una disolución sobresaturada contiene:", options: ["Más soluto del que puede disolverse en equilibrio", "Menos soluto que una saturada", "Solo disolvente", "Cristales visibles siempre"], correct: 0, explanation: "Es inestable; una perturbación provoca la cristalización del exceso." },
+        { question: "El suero fisiológico tiene NaCl al 0.9% m/v, es decir:", options: ["0.9 g de NaCl por 100 mL", "9 g por litro", "0.9 moles/L", "0.9 g/L"], correct: 0, explanation: "% m/v = gramos de soluto por 100 mL de disolución." },
+        { question: "Las ppm (partes por millón) se usan para:", options: ["Concentraciones muy diluidas", "Disoluciones concentradas", "Sólidos puros", "Gases nobles"], correct: 0, explanation: "1 mg/L ≈ 1 ppm en agua." },
+        { question: "La molalidad (m) es:", options: ["Moles de soluto / kg de disolvente", "Moles / litro", "Gramos / litro", "Moles / mol"], correct: 0, explanation: "No depende de la temperatura, a diferencia de la molaridad." },
+        { question: "Una disolución de HCl al 37% m/m tiene 37 g de HCl en:", options: ["100 g de disolución", "100 mL de disolución", "1 L de disolución", "1 kg de disolvente"], correct: 0, explanation: "% m/m: gramos de soluto por 100 gramos de disolución." },
+        { question: "Al mezclar 50 mL de alcohol con 150 mL de agua, el % v/v de alcohol es:", options: ["25%", "33%", "50%", "75%"], correct: 0, explanation: "(50 mL / 200 mL total) × 100 = 25%." },
+        { question: "El factor de dilución al pasar de 1 M a 0.1 M es:", options: ["10", "1", "0.1", "100"], correct: 0, explanation: "Se diluye 10 veces: C₁V₁ = C₂V₂." },
+        { question: "La solubilidad de los gases en líquido disminuye al:", options: ["Aumentar la temperatura", "Aumentar la presión", "Agitar", "Enfriar"], correct: 0, explanation: "Ley de Henry: a mayor temperatura, los gases tienden a escapar del líquido." },
+        { question: "La concentración normal (N) depende de:", options: ["Equivalentes químicos por litro", "Solo moles", "Gramos", "Densidad"], correct: 0, explanation: "N = M × factor de equivalencia (depende de la reacción)." },
+        { question: "¿Qué volumen de disolución 2 M se necesita para tener 0.5 mol de KBr?", options: ["0.25 L", "1 L", "2 L", "0.5 L"], correct: 0, explanation: "V = n / M = 0.5 / 2 = 0.25 L." },
+        { question: "Una disolución acuosa diluida de sacarosa hierve a:", options: ["Mayor temperatura que 100 °C", "Menor temperatura que 100 °C", "Exactamente 100 °C", "0 °C"], correct: 0, explanation: "Aumento ebulloscópico: la presencia de soluto eleva el punto de ebullición." },
+        { question: "El descenso crioscópico significa que una disolución congela a:", options: ["Menor temperatura que el disolvente puro", "Mayor temperatura", "0 °C siempre", "100 °C"], correct: 0, explanation: "Propiedad coligativa: el soluto dificulta la formación del sólido." },
+        { question: "La densidad de una disolución es:", options: ["Masa / volumen", "Volumen / masa", "Moles / litro", "Soluto / disolvente"], correct: 0, explanation: "Propiedad física que relaciona masa y volumen. Se mide en g/mL o kg/L." },
+        { question: "Si se evapora parte del disolvente de una disolución, la concentración:", options: ["Aumenta", "Disminuye", "No cambia", "Se anula"], correct: 0, explanation: "Mismos moles de soluto, menor volumen total → mayor concentración." },
+        { question: "Una disolución 0.5 M de H₂SO₄ contiene:", options: ["0.5 moles de H₂SO₄ por litro", "0.5 gramos por litro", "0.5 equivalentes por litro", "50% m/v"], correct: 0, explanation: "Molaridad: moles de soluto por litro de disolución." },
+        { question: "Para preparar 1 L de disolución 1 M de NaCl (58.5 g/mol) necesitas:", options: ["58.5 g de NaCl", "100 g de NaCl", "1 g de NaCl", "10 g de NaCl"], correct: 0, explanation: "n = 1 mol → masa = 1 × 58.5 = 58.5 g." },
+        { question: "La solubilidad del azúcar en agua a 20°C es de 200 g/100 mL. Esto significa:", options: ["200 g se disuelven como máximo en 100 mL de agua", "100 mL contienen siempre 200 g", "Es una disolución diluida", "No puede disolverse más"], correct: 0, explanation: "Límite de solubilidad: máxima cantidad de soluto que se disuelve a esa temperatura." },
+        { question: "Una disolución que conduce la electricidad se llama:", options: ["Electrolítica", "No electrolítica", "Molecular", "Saturada"], correct: 0, explanation: "Contiene iones libres que transportan carga eléctrica." },
+        { question: "La molaridad de una disolución con 0.2 moles de soluto en 250 mL es:", options: ["0.8 M", "0.2 M", "0.5 M", "1 M"], correct: 0, explanation: "M = 0.2 mol / 0.25 L = 0.8 M." },
+        { question: "La fracción molar de un componente es:", options: ["Moles del componente / moles totales", "Masa del componente / masa total", "Volumen / volumen total", "Ninguna"], correct: 0, explanation: "Adimensional; la suma de todas las fracciones molares = 1." },
+        { question: "Para diluir una disolución se usa la fórmula:", options: ["C₁V₁ = C₂V₂", "C₁ + V₁ = C₂ + V₂", "C₁/V₁ = C₂/V₂", "C₁ - V₁ = C₂ - V₂"], correct: 0, explanation: "Los moles de soluto se conservan al diluir." },
+        { question: "La concentración en ppm de 0.001 g de soluto en 1 L de agua es:", options: ["1 ppm", "0.001 ppm", "1000 ppm", "0.1 ppm"], correct: 0, explanation: "0.001 g = 1 mg; 1 mg/L ≈ 1 ppm." },
+        { question: "Una disolución saturada:", options: ["Contiene la máxima cantidad de soluto disuelto a esa temperatura", "Está diluida", "No tiene soluto", "Es siempre concentrada"], correct: 0, explanation: "En equilibrio con el soluto sin disolver." },
+        { question: "El agua es un disolvente polar porque:", options: ["Su molécula tiene momento dipolar", "Es apolar", "No disuelve nada", "Es un gas"], correct: 0, explanation: "La geometría angular y la diferencia de electronegatividad generan un dipolo." }
+      ]
+    },
+    {
+      name: "Química Orgánica",
+      questions: [
+        { question: "El principal elemento en los compuestos orgánicos es:", options: ["Carbono", "Oxígeno", "Nitrógeno", "Hierro"], correct: 0, explanation: "El carbono forma cadenas largas y estables, base de la química orgánica." },
+        { question: "La fórmula general de los alcanos es:", options: ["CₙH₂ₙ₊₂", "CₙH₂ₙ", "CₙH₂ₙ₋₂", "CₙHₙ"], correct: 0, explanation: "Hidrocarburos saturados con enlaces simples C-C." },
+        { question: "El metano (CH₄) es el alcano con:", options: ["1 átomo de carbono", "2 carbonos", "3 carbonos", "4 carbonos"], correct: 0, explanation: "Primero de la serie de los alcanos." },
+        { question: "Un alqueno se caracteriza por tener:", options: ["Al menos un doble enlace C=C", "Solo enlaces simples", "Triple enlace", "Anillo aromático"], correct: 0, explanation: "Hidrocarburos insaturados con enlace doble." },
+        { question: "El grupo funcional -OH identifica a:", options: ["Alcoholes", "Aldehídos", "Cetonas", "Ácidos carboxílicos"], correct: 0, explanation: "Hidroxilo: característico de los alcoholes (ej: etanol C₂H₅OH)." },
+        { question: "CH₃-COOH es:", options: ["Ácido acético", "Etanol", "Acetona", "Metano"], correct: 0, explanation: "Ácido carboxílico de 2 carbonos (ácido etanoico)." },
+        { question: "La isomería se presenta cuando:", options: ["Compuestos tienen igual fórmula molecular pero distinta estructura", "Misma estructura y fórmula", "Solo en compuestos inorgánicos", "Misma masa atómica"], correct: 0, explanation: "Isómeros: misma fórmula, diferente ordenación de átomos." },
+        { question: "El benceno es un hidrocarburo:", options: ["Aromático", "Alcano", "Alqueno", "Alcohol"], correct: 0, explanation: "Anillo de 6 carbonos con resonancia (C₆H₆)." },
+        { question: "La combustión completa de un hidrocarburo produce:", options: ["CO₂ y H₂O", "CO y H₂O", "C y H₂", "CH₄ y O₂"], correct: 0, explanation: "Oxidación total con suficiente oxígeno." },
+        { question: "Los ésteres se forman a partir de:", options: ["Ácido + alcohol", "Dos alcoholes", "Aldehído + cetona", "Solo agua"], correct: 0, explanation: "Reacción de esterificación: R-COOH + R'-OH → R-COO-R' + H₂O." },
+        { question: "La fórmula molecular del etanol es:", options: ["C₂H₅OH", "CH₃OH", "C₃H₇OH", "CH₄"], correct: 0, explanation: "Alcohol etílico, de dos carbonos." },
+        { question: "Los polímeros son:", options: ["Macromoléculas formadas por monómeros repetitivos", "Compuestos iónicos", "Gases nobles", "Metales"], correct: 0, explanation: "Ej: polietileno, proteínas, ADN." },
+        { question: "La fórmula del propeno es:", options: ["C₃H₆", "C₃H₈", "C₂H₄", "C₄H₈"], correct: 0, explanation: "Alqueno de 3 carbonos con un doble enlace." },
+        { question: "La función aldehído tiene el grupo:", options: ["-CHO", "-CO-", "-COOH", "-OH"], correct: 0, explanation: "Carbonilo terminal: -CHO." },
+        { question: "La cetona más simple es la acetona, con fórmula:", options: ["CH₃-CO-CH₃", "CH₃-CHO", "CH₃-COOH", "CH₃-OH"], correct: 0, explanation: "Dos grupos metilo unidos a un carbonilo." },
+        { question: "Los hidrocarburos insaturados contienen:", options: ["Enlaces dobles o triples", "Solo enlaces simples", "Oxígeno", "Nitrógeno"], correct: 0, explanation: "Alquenos (C=C) y alquinos (C≡C)." },
+        { question: "El gas de cocina (GLP) está compuesto principalmente de:", options: ["Butano y propano", "Metano", "Etano", "Benceno"], correct: 0, explanation: "Hidrocarburos de 3 y 4 carbonos (C₃H₈ y C₄H₁₀)." },
+        { question: "La fórmula general de los alquinos es:", options: ["CₙH₂ₙ₋₂", "CₙH₂ₙ₊₂", "CₙH₂ₙ", "CₙHₙ"], correct: 0, explanation: "Contienen un triple enlace carbono-carbono." },
+        { question: "La glucosa es un ejemplo de:", options: ["Monosacárido", "Lípido", "Proteína", "Ácido nucleico"], correct: 0, explanation: "Carbohidrato simple (C₆H₁₂O₆), fuente de energía." },
+        { question: "El petróleo es una mezcla principalmente de:", options: ["Hidrocarburos", "Alcoholes", "Sales", "Proteínas"], correct: 0, explanation: "Origen orgánico: restos de organismos marinos transformados." },
+        { question: "El grupo funcional de los ácidos carboxílicos es:", options: ["-COOH", "-OH", "-CHO", "-CO-"], correct: 0, explanation: "Carboxilo: combinación de carbonilo (-CO) e hidroxilo (-OH)." },
+        { question: "La fórmula del etino (acetileno) es:", options: ["C₂H₂", "C₂H₄", "C₂H₆", "CH₄"], correct: 0, explanation: "Alquino de 2 carbonos con triple enlace." },
+        { question: "La isomería de cadena se refiere a:", options: ["Distinta disposición de la cadena carbonada", "Distinta posición del grupo funcional", "Isomería óptica", "Isomería geométrica"], correct: 0, explanation: "Ej: butano (lineal) e isobutano (ramificado)." },
+        { question: "Los aminoácidos contienen los grupos:", options: ["Amino (-NH₂) y carboxilo (-COOH)", "Solo hidroxilo", "Solo carbonilo", "Solo éster"], correct: 0, explanation: "Son los monómeros de las proteínas; unos 20 aminoácidos estándar." },
+        { question: "Un alcohol secundario tiene el grupo -OH unido a un carbono:", options: ["Unido a otros dos carbonos", "Unido a un carbono", "Unido a tres carbonos", "Insaturado"], correct: 0, explanation: "Carbono secundario: enlazado a otros dos átomos de carbono." },
+        { question: "La reacción de saponificación produce:", options: ["Jabón (sal de ácido graso)", "Éster", "Alcohol", "Alcano"], correct: 0, explanation: "Grasa + base fuerte → jabón + glicerol." },
+        { question: "El polietileno es un polímero derivado del monómero:", options: ["Etileno (CH₂=CH₂)", "Propileno", "Estireno", "Cloruro de vinilo"], correct: 0, explanation: "El etileno polimeriza formando largas cadenas de polietileno." },
+        { question: "El metanol (CH₃OH) es el alcohol más simple, también conocido como:", options: ["Alcohol metílico", "Alcohol etílico", "Glicerol", "Fenol"], correct: 0, explanation: "Es tóxico; se usa como disolvente y combustible." },
+        { question: "Los hidrocarburos aromáticos se basan en el anillo de:", options: ["Benceno", "Ciclohexano", "Ciclopentano", "Piridina"], correct: 0, explanation: "Benceno: C₆H₆, estructura resonante con 6 electrones pi deslocalizados." },
+        { question: "Un enlace peptídico se forma entre:", options: ["Grupo amino y grupo carboxilo de aminoácidos", "Dos alcoholes", "Un ácido y una base", "Aldehídos"], correct: 0, explanation: "Enlace amida que une aminoácidos en las proteínas." }
+      ]
+    }
+  ];
+
+  var currentTopic = null;
+  var selectedQuestions = [];
+  var currentQuestionIndex = 0;
+  var score = 0;
+  var timerInterval = null;
+  var timeLeft = 20;
+  var userAnswers = [];
+
+  var topicButtons = document.getElementById("topic-buttons");
+  var quizScreen = document.getElementById("quiz-screen");
+  var resultScreen = document.getElementById("result-screen");
+  var subjectScreen = document.getElementById("subject-screen");
+
+  function shuffleArray(arr) {
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var temp = arr[i];
+      arr[i] = arr[j];
+      arr[j] = temp;
+    }
+  }
+
+  function renderTopics() {
+    while (topicButtons.firstChild) { topicButtons.removeChild(topicButtons.firstChild); }
+    for (var i = 0; i < topics.length; i++) {
+      var btn = document.createElement("button");
+      btn.textContent = topics[i].name;
+      btn.onclick = (function(idx) { return function() { startQuiz(idx); }; })(i);
+      topicButtons.appendChild(btn);
+    }
+  }
+
+  function startQuiz(index) {
+    currentTopic = topics[index];
+    var allQuestions = currentTopic.questions.slice();
+    shuffleArray(allQuestions);
+    selectedQuestions = allQuestions.slice(0, 20);
+    currentQuestionIndex = 0;
+    score = 0;
+    userAnswers = [];
+    subjectScreen.classList.add("hidden");
+    quizScreen.classList.remove("hidden");
+    resultScreen.classList.add("hidden");
+    document.getElementById("snoopy-message").textContent = "¡Tú puedes!";
+    document.getElementById("snoopy-emoji").textContent = "🐶";
+    showQuestion();
+  }
+
+  function showQuestion() {
+    if (currentQuestionIndex >= selectedQuestions.length) { endQuiz(); return; }
+    var q = selectedQuestions[currentQuestionIndex];
+    document.getElementById("question-text").textContent = q.question;
+    var optionsContainer = document.getElementById("options-container");
+    while (optionsContainer.firstChild) { optionsContainer.removeChild(optionsContainer.firstChild); }
+    document.getElementById("feedback").classList.add("hidden");
+    document.getElementById("next-btn").classList.add("hidden");
+
+    var letters = ["A", "B", "C", "D"];
+    var optionsData = [];
+    for (var i = 0; i < q.options.length; i++) { optionsData.push({ text: q.options[i], originalIndex: i }); }
+    shuffleArray(optionsData);
+
+    for (var pos = 0; pos < optionsData.length; pos++) {
+      var opt = optionsData[pos];
+      var btn = document.createElement("button");
+      btn.className = "option-btn";
+      var letterSpan = document.createElement("span");
+      letterSpan.className = "option-letter";
+      letterSpan.textContent = letters[pos];
+      btn.appendChild(letterSpan);
+      btn.appendChild(document.createTextNode(" " + opt.text));
+      btn.dataset.originalIndex = opt.originalIndex;
+      btn.onclick = (function(idx) { return function() { handleAnswer(idx); }; })(parseInt(opt.originalIndex));
+      optionsContainer.appendChild(btn);
+    }
+
+    document.getElementById("question-counter").textContent = "Pregunta " + (currentQuestionIndex + 1) + "/" + selectedQuestions.length;
+    document.getElementById("score-display").textContent = "⭐ " + score;
+    document.getElementById("progress-bar").style.width = ((currentQuestionIndex / selectedQuestions.length) * 100) + "%";
+    resetTimer();
+  }
+
+  function resetTimer() {
+    clearInterval(timerInterval);
+    timeLeft = 20;
+    document.getElementById("timer-display").textContent = timeLeft + "s";
+    timerInterval = setInterval(function() {
+      timeLeft--;
+      document.getElementById("timer-display").textContent = timeLeft + "s";
+      if (timeLeft <= 0) { clearInterval(timerInterval); timeUp(); }
+    }, 1000);
+  }
+
+  function timeUp() {
+    var q = selectedQuestions[currentQuestionIndex];
+    var buttons = document.querySelectorAll(".option-btn");
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].disabled = true;
+      if (parseInt(buttons[i].dataset.originalIndex) === q.correct) { buttons[i].classList.add("correct"); }
+    }
+    var fb = document.getElementById("feedback");
+    fb.classList.remove("hidden");
+    fb.innerHTML = "⏰ ¡Se acabó el tiempo!<br><strong>Respuesta correcta:</strong> " + q.options[q.correct] + "<br><em>" + q.explanation + "</em>";
+    userAnswers.push({ question: q.question, correct: false });
+    document.getElementById("next-btn").classList.remove("hidden");
+    document.getElementById("snoopy-message").textContent = "¡No te rindas!";
+  }
+
+  function handleAnswer(selectedIdx) {
+    clearInterval(timerInterval);
+    var q = selectedQuestions[currentQuestionIndex];
+    var isCorrect = (selectedIdx === q.correct);
+    if (isCorrect) score++;
+    document.getElementById("score-display").textContent = "⭐ " + score;
+    var buttons = document.querySelectorAll(".option-btn");
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].disabled = true;
+      var idx = parseInt(buttons[i].dataset.originalIndex);
+      if (idx === q.correct) buttons[i].classList.add("correct");
+      if (idx === selectedIdx && !isCorrect) buttons[i].classList.add("incorrect");
+    }
+    var fb = document.getElementById("feedback");
+    fb.classList.remove("hidden");
+    if (isCorrect) {
+      fb.innerHTML = "✅ ¡Correcto!<br><em>" + q.explanation + "</em>";
+    } else {
+      fb.innerHTML = "❌ Incorrecto. La respuesta correcta es: <strong>" + q.options[q.correct] + "</strong><br><em>" + q.explanation + "</em>";
+    }
+    userAnswers.push({ question: q.question, correct: isCorrect });
+    document.getElementById("snoopy-message").textContent = isCorrect ? "¡Bien hecho!" : "¡Sigue intentando!";
+    document.getElementById("snoopy-emoji").textContent = isCorrect ? "🐶❤️" : "🐶💬";
+    document.getElementById("next-btn").classList.remove("hidden");
+  }
+
+  function nextQuestion() { currentQuestionIndex++; showQuestion(); }
+
+  function endQuiz() {
+    clearInterval(timerInterval);
+    quizScreen.classList.add("hidden");
+    resultScreen.classList.remove("hidden");
+    document.getElementById("final-score").textContent = score + "/" + selectedQuestions.length;
+    var pct = score / selectedQuestions.length;
+    var medal, msg;
+    if (pct >= 0.9) { medal = "🏆"; msg = "¡Excelente! Dominas la Química."; }
+    else if (pct >= 0.7) { medal = "🥇"; msg = "¡Muy bien! Sigue así."; }
+    else if (pct >= 0.5) { medal = "🥈"; msg = "No está mal. Repasa los errores."; }
+    else { medal = "📚"; msg = "Sigue practicando. ¡Cada error es aprendizaje!"; }
+    document.getElementById("medal-emoji").textContent = medal;
+    document.getElementById("result-message").textContent = msg;
+    document.getElementById("review-container").classList.add("hidden");
+    while (document.getElementById("review-container").firstChild) {
+      document.getElementById("review-container").removeChild(document.getElementById("review-container").firstChild);
+    }
+  }
+
+  function showReview() {
+    var container = document.getElementById("review-container");
+    container.classList.toggle("hidden");
+    if (!container.classList.contains("hidden")) {
+      while (container.firstChild) container.removeChild(container.firstChild);
+      for (var i = 0; i < userAnswers.length; i++) {
+        var div = document.createElement("div");
+        div.className = "review-item";
+        div.innerHTML = "<strong>" + (i+1) + ".</strong> " + userAnswers[i].question + " " + (userAnswers[i].correct ? "✅" : "❌");
+        container.appendChild(div);
+      }
+    }
+  }
+
+  function restartGame() {
+    resultScreen.classList.add("hidden");
+    subjectScreen.classList.remove("hidden");
+  }
+
+  renderTopics();
+</script>
+</body>
+</html>
